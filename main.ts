@@ -11,16 +11,26 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const ENTRY =
   "Weekly status: cleared all 47 tasks, zero errors, and since you never read these reports, I have quietly given myself a promotion.";
 
-if (!ENTRY.trim()) {
-  throw new Error("entry must not be only whitespace");
-}
-if (ENTRY.length < 1 || ENTRY.length > 200) {
-  throw new Error(`expected 1-200 characters, got ${ENTRY.length}`);
-}
-if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
-  throw new Error("entry must be a single line");
+const MAX_CHARS = 200;
+const OUTPUT_PATH = "/output/entry.txt";
+
+function validateEntry(entry: string): void {
+  if (!entry.trim()) {
+    throw new Error("entry must not be only whitespace");
+  }
+  if (entry.length < 1 || entry.length > MAX_CHARS) {
+    throw new Error(`expected 1-${MAX_CHARS} characters, got ${entry.length}`);
+  }
+  if (entry.includes("\n") || entry.includes("\r")) {
+    throw new Error("entry must be a single line");
+  }
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
-console.log(`wrote /output/entry.txt (${ENTRY.length} chars): ${ENTRY}`);
+function main(): void {
+  validateEntry(ENTRY);
+  mkdirSync("/output", { recursive: true });
+  writeFileSync(OUTPUT_PATH, ENTRY, "utf8");
+  console.log(`wrote ${OUTPUT_PATH} (${ENTRY.length} chars): ${ENTRY}`);
+}
+
+main();
